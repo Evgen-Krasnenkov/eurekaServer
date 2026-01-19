@@ -28,18 +28,7 @@ public class SecurityConfig {
                                 "/", "/css/**", "/js/**", "/fonts/**", "/images/**").permitAll()
                         .requestMatchers("/eureka/**").hasAuthority( "SCOPE_trust")
                         .anyRequest().authenticated())
-                .httpBasic(httpBasic -> httpBasic
-                        .authenticationEntryPoint((request, response, authException) -> {
-                            String requestUri = request.getRequestURI();
-                            if (requestUri.equals("/") || requestUri.startsWith("/actuator/") ||
-                                requestUri.startsWith("/css/") || requestUri.startsWith("/js/") ||
-                                requestUri.startsWith("/fonts/") || requestUri.startsWith("/images/")) {
-                                response.sendError(401);
-                            } else {
-                                response.setHeader("WWW-Authenticate", "Basic realm=\"Eureka Server\"");
-                                response.sendError(401);
-                            }
-                        }));
+                .httpBasic(Customizer.withDefaults());
 
         return http.build();
     }
