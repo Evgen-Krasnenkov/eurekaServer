@@ -1,5 +1,6 @@
 package com.kras.eurekaserver;
 
+import com.thoughtworks.xstream.core.util.Base64Encoder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,10 +11,15 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.annotation.web.configurers.CorsConfigurer;
 import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
 import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.filter.CommonsRequestLoggingFilter;
+
+import java.util.Base64;
 
 @EnableWebSecurity
 @Configuration
@@ -34,13 +40,20 @@ public class SecurityConfig {
     }
 
     @Bean
-    UserDetailsService userDetailsService(@Value("${eureka.user}") String username,
-                                          @Value("${eureka.secret}") String secret) {
-        var user = User.withDefaultPasswordEncoder()
-                .username(username)
-                .password(secret)
+    public UserDetailsService userDetailsService(@Value("${eureka.user}") String username,
+                                                         @Value("${eureka.secret}") String secret,
+                                                         PasswordEncoder passwordEncoder) {
+
+        UserDetails details = User
+                .withUsername(username)
+                .password(passwordEncoder.encode(secret))
                 .authorities("SCOPE_trust")
                 .build();
-        return new InMemoryUserDetailsManager(user);
+        return new InMemoryUserDetailsManager(details);
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }
